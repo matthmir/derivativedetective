@@ -67,6 +67,8 @@ button:focus:not(:focus-visible) { outline: none; }
 .button:disabled { color: color-mix(in oklab, var(--text) 70%, transparent); background: color-mix(in oklab, var(--base) 50%, transparent); cursor: not-allowed; }
 .button--square { width: 36px; padding: 0; }
 .button--large { gap: 8px; height: 40px; padding: 0 16px; }
+.button--small { gap: 4px; height: 26px; padding: 0 8px; border-radius: 6px; font-size: 13px; }
+.button[aria-pressed='true'] { background: var(--tint); box-shadow: 0 0 0 1px var(--text-subtle); }
 .button--primary, .button--primary:hover:not(:disabled) {
   --top: color-mix(in oklch, var(--brand), white 15%);
   --edge: color-mix(in oklch, var(--brand), white 30%);
@@ -140,13 +142,19 @@ button:focus:not(:focus-visible) { outline: none; }
 
 .picker { --gutter: clamp(20px, 5vw, 96px); display: grid; align-content: center; gap: 28px; min-height: 100svh; padding: 48px var(--gutter); }
 .picker h2 { font-size: clamp(1.75rem, 3vw, 3rem); font-weight: 600; line-height: 1.1; color: var(--text-strong); }
-.picker__cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
+.picker__cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(16px, 2vw, 32px); }
 .card { padding: 0; border: 0; text-align: left; color: var(--text); }
 .card .layer-card__primary { flex: 1; gap: 0; }
 .card .tex { padding: 16px; font-size: clamp(.875rem, 1.05vw, 1.25rem); }
 .card:hover .layer-card__secondary { color: var(--text); }
 .card:hover .layer-card__primary { background: var(--tint); }
 .mini-plot * { vector-effect: non-scaling-stroke; }
+.mini-solid__fill { fill: color-mix(in srgb, #56aaff 16%, transparent); }
+.mini-solid__ring { fill: none; stroke: #56aaff; stroke-width: 1.2; opacity: .4; }
+.mini-solid__end { fill: color-mix(in srgb, #56aaff 10%, transparent); stroke-width: 2.5; }
+.lift { position: absolute; overflow: hidden; background: var(--canvas); box-shadow: 0 0 0 1px var(--hairline); }
+.lift__picture, .lift__picture svg { width: 100%; height: 100%; }
+.lift__picture .mini-plot { border: 0; }
 .mini-plot { display: block; width: 100%; height: auto; border-bottom: 1px solid var(--hairline); background: var(--canvas); }
 
 /* Opening a card: its neighbours slide off to their own sides while its graph grows. */
@@ -287,9 +295,61 @@ button:focus:not(:focus-visible) { outline: none; }
 .doodle__pencil { fill: #ffc075; stroke: var(--canvas); stroke-width: 1; }
 .doodle { pointer-events: none; }
 
+/* The 3D drawer: the graph on the left, the controls in a panel on the right. */
+.solids { --panel: 360px; position: fixed; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr) var(--panel); background: var(--canvas); }
+.solids__stage { position: relative; overflow: hidden; cursor: grab; touch-action: none; }
+.solids__stage:active { cursor: grabbing; }
+.solids__stage[data-drawable='true'] { cursor: crosshair; }
+.solid-scene__canvas { position: absolute; inset: 0; display: block; }
+.solid-scene__labels { position: absolute; inset: 0; pointer-events: none; }
+.solid-scene__label { color: var(--text-subtle); font: 12px var(--mono); }
+.solid-scene__label--axis { color: var(--text); font: italic 500 16px 'Instrument Sans', sans-serif; }
+.solids__close { position: absolute; z-index: 5; top: 16px; right: calc(var(--panel) + 16px); }
+.solids__hint { position: absolute; z-index: 5; bottom: 20px; left: 20px; color: var(--text-subtle); font-size: 14px; pointer-events: none; animation: appear .45s ease-out both; }
+.solids__panel { display: flex; flex-direction: column; gap: 16px; padding: 20px; overflow-y: auto; border-left: 1px solid var(--hairline); background: var(--canvas); }
+.solids__panel header h1 { font-size: 20px; font-weight: 600; line-height: 1.3; }
+.solids__panel header p { margin-top: 4px; color: var(--text-subtle); font-size: 14px; line-height: 1.5; }
+.solids__panel > * { flex: none; }
+.solids__panel h2 { margin: 0; font-size: 14px; }
+.solids__clear { padding: 0; border: 0; color: var(--text-subtle); background: none; font-size: 14px; font-weight: 500; }
+.solids__clear:hover:not(:disabled) { color: var(--text); }
+.solids__clear:disabled { opacity: .5; }
+.solids__region { padding: 12px; gap: 12px; }
+.solids__presets { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.solids__presets .button { width: 100%; }
+.solids__shape { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; color: var(--text-subtle); font-size: 14px; }
+.solids__shape strong { color: var(--text); font-weight: 500; }
+.solids__problem { color: #ff8292; font-size: 14px; }
+.solids__reach { display: grid; gap: 8px; color: var(--text-subtle); font-size: 14px; }
+.tabs--inline { position: relative; z-index: auto; bottom: auto; left: auto; translate: none; width: max-content; }
+.tabs--inline button[aria-pressed='true'] { background: var(--base); box-shadow: 0 0 0 1px var(--line), 0 1px 3px rgb(0 0 0 / .1); }
+.tabs--inline button:disabled { opacity: .45; cursor: not-allowed; }
+.solids__turns { display: grid; gap: 8px; }
+.solids__turns .button { width: 100%; }
+.solids__result { animation: appear .45s ease-out both; }
+.solids__result .layer-card__primary { gap: 12px; padding: 14px 16px 16px; }
+.solids__formula { display: grid; gap: 6px; }
+.solids__result .tex--block { overflow-x: auto; overflow-y: hidden; padding: 2px 0; font-size: 15px; scrollbar-width: thin; }
+.solids__result .tex--block .katex-display { margin: 0; text-align: left; }
+.solids__result .tex--block .katex-display > .katex { text-align: left; }
+.solids__volume { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 10px; font-size: 19px; }
+.solids__volume span { color: var(--text-subtle); font-size: 14px; }
+.solids__note { color: var(--text-subtle); font-size: 14px; line-height: 1.5; }
+.solids__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.solids__footer { margin-top: auto; color: var(--text-subtle); font-size: 12px; }
+
 /* Too narrow for these to share a row with the corner buttons. */
 @media (max-width: 1100px) {
   .tabs, .fit { bottom: calc(var(--dock-bottom) + 48px); }
+}
+@media (max-width: 1100px) {
+  .picker__cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 900px) {
+  .solids { grid-template-columns: minmax(0, 1fr); grid-template-rows: 56svh minmax(0, 1fr); }
+  .solids__panel { border-left: 0; border-top: 1px solid var(--hairline); padding: 16px; }
+  .solids__close { top: 12px; right: 12px; }
+  .solids__hint { top: calc(56svh - 32px); bottom: auto; left: 12px; }
 }
 @media (max-width: 860px) {
   .picker__cards { grid-template-columns: minmax(0, 1fr); }

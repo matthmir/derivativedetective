@@ -10,11 +10,13 @@
   },
   "dependencies": {
     "katex": "^0.19.1",
-    "preact": "^11.3.0"
+    "preact": "^11.3.0",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@prefresh/vite": "^2.4.12",
     "@types/katex": "^0.16.8",
+    "@types/three": "^0.187.0",
     "typescript": "^7.0.2",
     "vite": "^8.4.2"
   }
